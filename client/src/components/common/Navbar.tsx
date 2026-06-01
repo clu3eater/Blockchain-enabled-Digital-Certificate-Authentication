@@ -3,6 +3,7 @@ import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { Zap, AlertTriangle, Wallet } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { cn } from "@/lib/cn";
+import { useAccount } from "wagmi";
 import { GradmintLogo } from "./GradmintLogo";
 
 const nav = [
@@ -12,6 +13,11 @@ const nav = [
 ];
 
 export function Navbar() {
+  const { address, isConnected } = useAccount();
+  const adminWallet = import.meta.env.VITE_ADMIN_WALLET?.toLowerCase();
+  const isAdmin = isConnected && address?.toLowerCase() === adminWallet;
+  const filteredNav = nav.filter(item => item.label !== "Admin" || isAdmin);
+
   return (
     <div className="fixed left-0 right-0 top-4 z-50 flex justify-center px-4">
       <header className="w-full max-w-7xl rounded-2xl border border-white/20 bg-white/10 shadow-lg shadow-black/10 backdrop-blur-2xl dark:border-white/10 dark:bg-white/5 dark:shadow-black/40">
@@ -28,7 +34,7 @@ export function Navbar() {
 
           {/* Nav links */}
           <nav className="flex flex-1 items-center justify-center gap-1" aria-label="Main">
-            {nav.map((item) => (
+            {filteredNav.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}

@@ -28,8 +28,22 @@ export function IssueForm() {
     setForm((f) => ({ ...f, [key]: value }));
   }
 
+  // Tomorrow's date as the minimum selectable expiry
+  const today = new Date();
+  const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+  const minDate = tomorrow.toISOString().split("T")[0];
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+
+    // Validate expiry date is in the future
+    const expiry = new Date(form.expiryDate);
+    if (expiry <= today) {
+      setPhase("error");
+      setMessage("Expiry date must be in the future. Please choose a valid date.");
+      return;
+    }
+
     setPhase("submitting");
     setMessage(null);
     setResult(null);
@@ -129,6 +143,7 @@ export function IssueForm() {
           <input
             required
             type="date"
+            min={minDate}
             className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-slate-900 outline-none focus:ring-2 focus:ring-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             value={form.expiryDate}
             onChange={(e) => update("expiryDate", e.target.value)}

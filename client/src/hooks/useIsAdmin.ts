@@ -22,6 +22,7 @@ export function useIsAdmin() {
     isAdmin,
     isLoading,
     isError,
+    isConnected,
     owner: owner as `0x${string}` | undefined,
     contractAddress,
     hasConfiguredContract: Boolean(contractAddress),

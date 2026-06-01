@@ -10,7 +10,9 @@ const chromium = require("@sparticuz/chromium");
 async function getChromiumExecutable() {
   // On cloud servers (Render/Lambda) use the sparticuz binary
   if (process.env.NODE_ENV === "production" || process.env.RENDER) {
-    return await chromium.executablePath();
+    // Handle both old API (function) and new API (string property)
+    const ep = chromium.executablePath;
+    return typeof ep === "function" ? await ep() : ep;
   }
   // Locally, use the Chrome that ships with puppeteer
   const localPuppeteer = require("puppeteer");

@@ -4,7 +4,9 @@ const { uploadPdfToIPFS, uploadBufferToIPFS, uploadMetadataToIPFS } = require(".
 const { generateQRCode } = require("../services/qr.service");
 const { mintCertificateNFT } = require("../services/nft.service");
 const puppeteer = require("puppeteer-core");
-const chromium = require("@sparticuz/chromium");
+const chromiumPkg = require("@sparticuz/chromium");
+// Package uses default export
+const chromium = chromiumPkg.default || chromiumPkg;
 
 // Get the correct Chrome executable for the current environment
 async function getChromiumExecutable() {

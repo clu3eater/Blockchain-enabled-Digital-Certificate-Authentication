@@ -135,12 +135,14 @@ async function renderCertificate(html) {
 
   const browser = await puppeteer.launch({
     executablePath,
-    headless: chromium.headless,
+    headless: true,
     args: [
-      ...chromium.args,
       "--no-sandbox",
       "--disable-setuid-sandbox",
       "--disable-dev-shm-usage",
+      "--disable-gpu",
+      "--single-process",
+      "--no-zygote",
     ],
   });
 

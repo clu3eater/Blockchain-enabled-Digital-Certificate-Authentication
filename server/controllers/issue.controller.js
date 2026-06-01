@@ -3,23 +3,7 @@ const { hashPdfBuffer } = require("../services/hash.service");
 const { uploadPdfToIPFS, uploadBufferToIPFS, uploadMetadataToIPFS } = require("../services/ipfs.service");
 const { generateQRCode } = require("../services/qr.service");
 const { mintCertificateNFT } = require("../services/nft.service");
-const puppeteer = require("puppeteer-core");
-const chromiumPkg = require("@sparticuz/chromium");
-// Package uses default export
-const chromium = chromiumPkg.default || chromiumPkg;
-
-// Get the correct Chrome executable for the current environment
-async function getChromiumExecutable() {
-  // On cloud servers (Render/Lambda) use the sparticuz binary
-  if (process.env.NODE_ENV === "production" || process.env.RENDER) {
-    // Handle both old API (function) and new API (string property)
-    const ep = chromium.executablePath;
-    return typeof ep === "function" ? await ep() : ep;
-  }
-  // Locally, use the Chrome that ships with puppeteer
-  const localPuppeteer = require("puppeteer");
-  return localPuppeteer.executablePath();
-}
+const puppeteer = require("puppeteer");
 
 /**
  * Builds the certificate HTML template.
@@ -133,10 +117,7 @@ function buildCertificateHTML({ studentName, rollNumber, course, college, issueD
  * @returns {Promise<{ pdfBuffer: Buffer, pngBuffer: Buffer }>}
  */
 async function renderCertificate(html) {
-  const executablePath = await getChromiumExecutable();
-
   const browser = await puppeteer.launch({
-    executablePath,
     headless: true,
     args: [
       "--no-sandbox",

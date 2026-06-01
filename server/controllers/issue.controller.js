@@ -3,7 +3,19 @@ const { hashPdfBuffer } = require("../services/hash.service");
 const { uploadPdfToIPFS, uploadBufferToIPFS, uploadMetadataToIPFS } = require("../services/ipfs.service");
 const { generateQRCode } = require("../services/qr.service");
 const { mintCertificateNFT } = require("../services/nft.service");
-const puppeteer = require("puppeteer");
+const puppeteer = require("puppeteer-core");
+const chromium = require("@sparticuz/chromium");
+
+// Get the correct Chrome executable for the current environment
+async function getChromiumExecutable() {
+  // On cloud servers (Render/Lambda) use the sparticuz binary
+  if (process.env.NODE_ENV === "production" || process.env.RENDER) {
+    return await chromium.executablePath();
+  }
+  // Locally, use the Chrome that ships with puppeteer
+  const localPuppeteer = require("puppeteer");
+  return localPuppeteer.executablePath();
+}
 
 /**
  * Builds the certificate HTML template.
@@ -117,10 +129,22 @@ function buildCertificateHTML({ studentName, rollNumber, course, college, issueD
  * @returns {Promise<{ pdfBuffer: Buffer, pngBuffer: Buffer }>}
  */
 async function renderCertificate(html) {
-  const browser = await puppeteer.launch({ headless: true, args: ["--no-sandbox"] });
+  const executablePath = await getChromiumExecutable();
+
+  const browser = await puppeteer.launch({
+    executablePath,
+    headless: chromium.headless,
+    args: [
+      ...chromium.args,
+      "--no-sandbox",
+      "--disable-setuid-sandbox",
+      "--disable-dev-shm-usage",
+    ],
+  });
+
   const page = await browser.newPage();
   await page.setViewport({ width: 1122, height: 794 }); // A4 landscape ratio
-  
+
   // Use setContent instead of goto with data URI to avoid URL length limits
   await page.setContent(html, { waitUntil: "networkidle0" });
 
@@ -128,7 +152,6 @@ async function renderCertificate(html) {
   const pdfBuffer = await page.pdf({ format: "A4", landscape: true, printBackground: true });
 
   // Generate PNG screenshot (for NFT image in MetaMask)
-  // Target the .certificate div specifically for a perfect crop
   const element = await page.$(".certificate");
   const pngBuffer = await element.screenshot({ type: "png" });
 
